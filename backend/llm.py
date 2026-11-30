@@ -27,7 +27,7 @@ Keep summary in simple language and at most two sentences.
 Base why_you_qualify on both the user profile and the page text. Use an empty list if no qualifying reason is supported.
 Copy each scheme URL exactly from its page.
 Set match_score from 0 to 100 based only on how well the profile matches the stated scheme criteria.
-Include a scheme only if the user could plausibly be eligible. Match score must reflect the profile: category, state, education, income and occupation.
+Include the most relevant schemes. If the user doesn't perfectly match, still include it with a low match_score (30-50) and explain in why_you_qualify why they might face issues (like income limits). Only return an empty list if the pages contain absolutely no scheme information.
 Write summary and why_you_qualify in the user's requested language."""
 
 

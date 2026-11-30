@@ -44,8 +44,9 @@ def build_queries(profile: SearchProfile | Mapping[str, str]) -> list[str]:
     occupation = _profile_value(profile, "occupation")
     state = _profile_value(profile, "state")
     education = _profile_value(profile, "education")
+    description = _profile_value(profile, "description")
 
-    return [
+    queries = [
         (
             f"{category} {occupation} scholarship {state} "
             "site:scholarships.gov.in OR site:myscheme.gov.in "
@@ -57,6 +58,24 @@ def build_queries(profile: SearchProfile | Mapping[str, str]) -> list[str]:
         ),
         f"{occupation} {state} government scheme eligibility site:myscheme.gov.in",
     ]
+
+    # If the user typed a specific goal (like "study abroad"), search for it!
+    if description and len(description.strip()) > 2:
+        # Remove common filler words to make a better Google search
+        filler_words = ["i want", "money", "for", "to", "a", "an", "the", "my", "need", "help"]
+        clean_desc = description.lower()
+        for word in filler_words:
+            clean_desc = clean_desc.replace(word, "")
+        
+        clean_desc = re.sub(r'\s+', ' ', clean_desc).strip()
+        
+        queries.append(
+            f"{clean_desc} scholarship {state} "
+            "site:scholarships.gov.in OR site:myscheme.gov.in"
+        )
+
+    return queries
+
 
 
 def _displayed_domain(displayed_link: str) -> str:
