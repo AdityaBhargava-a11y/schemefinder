@@ -16,7 +16,9 @@ load_dotenv(Path(__file__).with_name(".env"))
 SCRAPINGDOG_SCRAPER_URL = "https://api.scrapingdog.com/scrape"
 
 
-async def scrape_page(client: httpx.AsyncClient, url: str) -> str:
+async def scrape_page(
+    client: httpx.AsyncClient, url: str, stealth_mode: bool = False
+) -> str:
     api_key = os.getenv("SCRAPINGDOG_API_KEY")
     if not api_key:
         return ""
@@ -27,6 +29,8 @@ async def scrape_page(client: httpx.AsyncClient, url: str) -> str:
         is_myscheme = "myscheme.gov.in" in host
         if is_myscheme:
             params.update({"dynamic": "true", "wait": "8000"})
+        if stealth_mode:
+            params["stealth_mode"] = "true"
 
         for attempt in range(3):
             if attempt == 2:
@@ -78,7 +82,7 @@ async def _scrape_result(
     client: httpx.AsyncClient,
     semaphore: asyncio.Semaphore,
     result: Mapping[str, object],
-) -> dict[str, str | None] | None:
+) -> dict[str, object] | None:
     title = result.get("title")
     snippet = result.get("snippet")
     if not isinstance(title, str):
@@ -89,45 +93,74 @@ async def _scrape_result(
     try:
         async with semaphore:
             real_url = await get_real_url(result)
+            snippet_only = False
             if not real_url:
                 url = None
                 domain = ""
                 text = snippet
+                snippet_only = True
             else:
                 url = real_url
                 parsed_url = urlsplit(real_url)
                 domain = parsed_url.netloc
                 if "google.com" in domain.casefold():
                     text = snippet
+                    snippet_only = True
                 elif parsed_url.path.casefold().endswith(".pdf"):
                     text = snippet
                     if not text.strip():
                         return None
+                    snippet_only = True
                 else:
+                    is_myscheme = "myscheme.gov.in" in (
+                        parsed_url.hostname or ""
+                    ).casefold()
                     text = await scrape_page(client, real_url)
+                    if len(text) < 200 and is_myscheme:
+                        retry_text = await scrape_page(
+                            client, real_url, stealth_mode=True
+                        )
+                        if len(retry_text) >= 200:
+                            text = retry_text
                     if len(text) < 200:
                         text = snippet
+                        snippet_only = True
     except (RuntimeError, ValueError):
         return None
 
-    return {"title": title, "url": url, "domain": domain, "text": text}
+    return {
+        "title": title,
+        "url": url,
+        "domain": domain,
+        "text": text,
+        "_snippet_only": snippet_only,
+    }
 
 
 async def scrape_many(results: list[dict]) -> list[dict[str, str | None]]:
     if not results:
         return []
 
-    semaphore = asyncio.Semaphore(4)
+    semaphore = asyncio.Semaphore(2)
     async with httpx.AsyncClient(timeout=90, follow_redirects=True) as client:
         scraped_results = await asyncio.gather(
             *(
                 _scrape_result(client, semaphore, result)
-                for result in results[:5]
+                for result in results[:8]
                 if isinstance(result, Mapping)
             )
         )
 
-    return [result for result in scraped_results if result is not None]
+    pages = [result for result in scraped_results if result is not None]
+    pages.sort(
+        key=lambda page: (
+            page["_snippet_only"],
+            -len(page["text"]),
+        )
+    )
+    for page in pages:
+        del page["_snippet_only"]
+    return pages
 
 
 def _safe_output_text(text: str) -> str:

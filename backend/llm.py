@@ -27,6 +27,7 @@ Keep summary in simple language and at most two sentences.
 Base why_you_qualify on both the user profile and the page text. Use an empty list if no qualifying reason is supported.
 Copy each scheme URL exactly from its page.
 Set match_score from 0 to 100 based only on how well the profile matches the stated scheme criteria.
+Include a scheme only if the user could plausibly be eligible. Match score must reflect the profile: category, state, education, income and occupation.
 Write summary and why_you_qualify in the user's requested language."""
 
 
@@ -130,7 +131,14 @@ async def extract_schemes(profile: dict, pages: list[dict]) -> list[dict]:
     language = _sanitize_sensitive_text(str(profile.get("language", "en")))
     prompt_profile = _sanitize_prompt_value(profile)
     prompt_pages = []
-    for page in pages[:5]:
+    top_pages = sorted(
+        pages,
+        key=lambda page: len(page.get("text", ""))
+        if isinstance(page.get("text", ""), str)
+        else 0,
+        reverse=True,
+    )[:5]
+    for page in top_pages:
         text = page.get("text", "")
         if not isinstance(text, str):
             text = ""
