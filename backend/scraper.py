@@ -28,7 +28,7 @@ async def scrape_page(
         host = (urlsplit(url).hostname or "").casefold()
         is_myscheme = "myscheme.gov.in" in host
         if is_myscheme:
-            params.update({"dynamic": "true", "wait": "4000"})
+            params.update({"dynamic": "true", "wait": "1000"})
         if stealth_mode:
             params["stealth_mode"] = "true"
 
