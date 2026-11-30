@@ -167,7 +167,7 @@ async def scrape_many(results: list[dict]) -> list[dict[str, str | None]]:
         scraped_results = await asyncio.gather(
             *(
                 _safe(client, result)
-                for result in results[:3]
+                for result in results[:4]
                 if isinstance(result, Mapping)
             ),
             return_exceptions=True,
