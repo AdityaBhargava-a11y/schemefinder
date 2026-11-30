@@ -66,6 +66,26 @@ def _displayed_domain(displayed_link: str) -> str:
     return (urlsplit(domain_text).hostname or "").lower()
 
 
+def url_from_displayed_link(displayed_link: str) -> str | None:
+    if not isinstance(displayed_link, str):
+        return None
+
+    url = displayed_link.replace(" › ", "/").strip()
+    if "..." in url or "…" in url or not url.lower().startswith("http"):
+        return None
+    return url
+
+
+def _non_home_url(url: str | None) -> str | None:
+    if not url:
+        return None
+    try:
+        path = urlsplit(url).path
+    except ValueError:
+        return None
+    return None if path in ("", "/") else url
+
+
 def filter_official(results: list[dict]) -> list[dict]:
     official_results = []
     seen_links = set()
@@ -210,7 +230,11 @@ async def get_real_url(result: Mapping[str, object]) -> str | None:
     if not isinstance(link, str):
         return None
     if not link.startswith("https://www.google.com/url"):
-        return link
+        return _non_home_url(link)
+
+    displayed_url = url_from_displayed_link(result.get("displayed_link"))
+    if displayed_url:
+        return _non_home_url(displayed_url)
 
     goto_link = result.get("google_goto_link")
     if not isinstance(goto_link, str) or not goto_link:
@@ -230,22 +254,20 @@ async def get_real_url(result: Mapping[str, object]) -> str | None:
         async with httpx.AsyncClient(timeout=60, follow_redirects=False) as client:
             response = await client.get(goto_link)
         if response.is_redirect:
-            return response.headers.get("location")
-        if response.is_error:
-            return None
+            return _non_home_url(response.headers.get("location"))
+        if not response.is_error:
+            response_text = response.text.strip()
+            if response_text.startswith("http"):
+                return _non_home_url(response_text)
 
-        response_text = response.text.strip()
-        if response_text.startswith("http"):
-            return response_text
-
-        try:
-            data = response.json()
-        except ValueError:
-            return None
-        if isinstance(data, dict):
-            real_url = data.get("real_url", data.get("url"))
-            if isinstance(real_url, str) and real_url.startswith("http"):
-                return real_url
+            try:
+                data = response.json()
+            except ValueError:
+                return None
+            if isinstance(data, dict):
+                real_url = data.get("real_url", data.get("url"))
+                if isinstance(real_url, str) and real_url.startswith("http"):
+                    return _non_home_url(real_url)
     except Exception:
         return None
 

@@ -22,18 +22,54 @@ async def scrape_page(client: httpx.AsyncClient, url: str) -> str:
         return ""
 
     try:
-        response = await client.get(
-            SCRAPINGDOG_SCRAPER_URL,
-            params={"api_key": api_key, "url": url},
-        )
-        response.raise_for_status()
+        params = {"api_key": api_key, "url": url}
+        host = (urlsplit(url).hostname or "").casefold()
+        is_myscheme = "myscheme.gov.in" in host
+        if is_myscheme:
+            params.update({"dynamic": "true", "wait": "8000"})
+
+        for attempt in range(3):
+            if attempt == 2:
+                params["stealth_mode"] = "true"
+            response = await client.get(SCRAPINGDOG_SCRAPER_URL, params=params)
+            if response.status_code not in (500, 502) or attempt == 2:
+                response.raise_for_status()
+                break
+            await asyncio.sleep(2)
 
         soup = BeautifulSoup(response.text, "html.parser")
         for tag in soup(["script", "style", "nav", "header", "footer", "form"]):
             tag.decompose()
 
         text = soup.get_text(separator=" ", strip=True)
-        return re.sub(r"\s+", " ", text).strip()[:6000]
+        text = re.sub(r"\s+", " ", text).strip()
+        text = text.replace(
+            "Something went wrong. Please try again later. Ok "
+            "Are you sure you want to sign out? Cancel Sign Out",
+            "",
+        )
+        menu_marker = "Details Benefits"
+        if "Details Benefits Eligibility Application Process" in text:
+            text = text[text.index(menu_marker) :]
+        if is_myscheme:
+            tabs = (
+                "Details Benefits Eligibility Application Process "
+                "Documents Required"
+            )
+            if tabs in text:
+                text = text[text.rindex(tabs) :]
+            copyright_marker = "© 2026"
+            if copyright_marker in text:
+                text = text.split(copyright_marker, maxsplit=1)[0]
+            for popup_sentence in (
+                "Cancel Ok",
+                "Something went wrong. Please try again later.",
+                "You need to sign in before applying for schemes",
+                "Cancel Sign In",
+                "Frequently Asked Questions Sources And References Feedback",
+            ):
+                text = text.replace(popup_sentence, "")
+        return re.sub(r"\s+", " ", text).strip()[:8000]
     except Exception:
         return ""
 
@@ -69,7 +105,7 @@ async def _scrape_result(
                         return None
                 else:
                     text = await scrape_page(client, real_url)
-                    if "something went wrong" in text.casefold() or len(text) < 200:
+                    if len(text) < 200:
                         text = snippet
     except (RuntimeError, ValueError):
         return None
@@ -82,7 +118,7 @@ async def scrape_many(results: list[dict]) -> list[dict[str, str | None]]:
         return []
 
     semaphore = asyncio.Semaphore(4)
-    async with httpx.AsyncClient(timeout=60, follow_redirects=True) as client:
+    async with httpx.AsyncClient(timeout=90, follow_redirects=True) as client:
         scraped_results = await asyncio.gather(
             *(
                 _scrape_result(client, semaphore, result)
