@@ -32,14 +32,11 @@ async def scrape_page(
         if stealth_mode:
             params["stealth_mode"] = "true"
 
-        for attempt in range(3):
-            if attempt == 2:
-                params["stealth_mode"] = "true"
-            response = await client.get(SCRAPINGDOG_SCRAPER_URL, params=params)
-            if response.status_code not in (500, 502) or attempt == 2:
-                response.raise_for_status()
-                break
-            await asyncio.sleep(2)
+        try:
+            response = await client.get(SCRAPINGDOG_SCRAPER_URL, params=params, timeout=12.0)
+            response.raise_for_status()
+        except Exception:
+            return 
 
         soup = BeautifulSoup(response.text, "html.parser")
         for tag in soup(["script", "style", "nav", "header", "footer", "form"]):
@@ -167,7 +164,7 @@ async def scrape_many(results: list[dict]) -> list[dict[str, str | None]]:
         scraped_results = await asyncio.gather(
             *(
                 _safe(client, result)
-                for result in results[:4]
+                for result in results[:2]
                 if isinstance(result, Mapping)
             ),
             return_exceptions=True,
