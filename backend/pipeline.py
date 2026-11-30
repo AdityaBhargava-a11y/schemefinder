@@ -161,6 +161,7 @@ def _normalize_scheme(scheme: dict, pages: list[dict], index: int) -> dict | Non
         "source_domain": _source_domain(official_url),
         "last_verified": date.today().isoformat(),
         "match_score": match_score,
+        "how_to_apply": scheme.get("how_to_apply") or "",
     }
 
 

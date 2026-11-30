@@ -56,6 +56,7 @@ class Scheme(BaseModel):
     source_domain: str
     last_verified: str
     match_score: int
+    how_to_apply: str = ""
 
 
 class SearchResponse(BaseModel):
