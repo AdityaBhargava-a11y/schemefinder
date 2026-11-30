@@ -28,7 +28,7 @@ async def scrape_page(
         host = (urlsplit(url).hostname or "").casefold()
         is_myscheme = "myscheme.gov.in" in host
         if is_myscheme:
-            params.update({"dynamic": "true", "wait": "8000"})
+            params.update({"dynamic": "true", "wait": "4000"})
         if stealth_mode:
             params["stealth_mode"] = "true"
 
@@ -167,7 +167,7 @@ async def scrape_many(results: list[dict]) -> list[dict[str, str | None]]:
         scraped_results = await asyncio.gather(
             *(
                 _safe(client, result)
-                for result in results[:5]
+                for result in results[:3]
                 if isinstance(result, Mapping)
             ),
             return_exceptions=True,
