@@ -12,7 +12,7 @@ from dotenv import load_dotenv
 load_dotenv(Path(__file__).with_name(".env"))
 
 GROQ_CHAT_COMPLETIONS_URL = "https://api.groq.com/openai/v1/chat/completions"
-PRIMARY_MODEL = "openai/gpt-oss-20b"
+PRIMARY_MODEL = "llama-3.1-8b-instant"
 BACKUP_MODEL = "openai/gpt-oss-120b"
 
 
