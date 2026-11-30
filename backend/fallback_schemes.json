@@ -1,134 +1,187 @@
 [
-  {
-    "id": "pradhan-mantri-kisan-samman-nidhi-pm-kisan",
-    "name": "Pradhan Mantri Kisan Samman Nidhi (PM-KISAN)",
-    "level": "Central",
-    "category": "Agriculture",
-    "summary": "Provides income support to eligible landholding farmer families.",
-    "why_you_qualify": [],
-    "eligibility": [
-      "Landholding farmer families, subject to the scheme's exclusion criteria."
-    ],
-    "benefits": "Financial support of Rs. 6,000 per year in three installments, subject to eligibility.",
-    "deadline": null,
-    "documents_required": [
-      "Aadhaar",
-      "Bank account details",
-      "Land ownership records"
-    ],
-    "official_url": "https://pmkisan.gov.in/",
-    "source_domain": "pmkisan.gov.in",
-    "last_verified": "2026-11-30",
-    "match_score": 50
-  },
-  {
-    "id": "ayushman-bharat-pradhan-mantri-jan-arogya-yojana-pm-jay",
-    "name": "Ayushman Bharat Pradhan Mantri Jan Arogya Yojana (PM-JAY)",
-    "level": "Central",
-    "category": "Health",
-    "summary": "Provides eligible families access to cashless hospital care at empanelled hospitals.",
-    "why_you_qualify": [],
-    "eligibility": [
-      "Households identified under applicable scheme criteria; confirm eligibility with the official portal."
-    ],
-    "benefits": "Cashless health cover for eligible hospital treatment, subject to scheme rules.",
-    "deadline": null,
-    "documents_required": [
-      "Beneficiary identification details",
-      "Aadhaar or other accepted identity document"
-    ],
-    "official_url": "https://pmjay.nha.gov.in/",
-    "source_domain": "pmjay.nha.gov.in",
-    "last_verified": "2026-11-30",
-    "match_score": 50
-  },
-  {
-    "id": "atal-pension-yojana",
-    "name": "Atal Pension Yojana",
-    "level": "Central",
-    "category": "Pension",
-    "summary": "Offers a guaranteed minimum monthly pension from age 60 to eligible subscribers.",
-    "why_you_qualify": [],
-    "eligibility": [
-      "Indian citizens aged 18 to 40 with an eligible savings bank or post office account, subject to current rules."
-    ],
-    "benefits": "A guaranteed minimum monthly pension based on the subscriber's contributions.",
-    "deadline": null,
-    "documents_required": [
-      "Aadhaar",
-      "Savings bank or post office account details",
-      "Nominee details"
-    ],
-    "official_url": "https://jansuraksha.gov.in/Files/APY/ENGLISH/APY.pdf",
-    "source_domain": "jansuraksha.gov.in",
-    "last_verified": "2026-11-30",
-    "match_score": 50
-  },
-  {
-    "id": "pradhan-mantri-mudra-yojana",
-    "name": "Pradhan Mantri MUDRA Yojana",
-    "level": "Central",
-    "category": "Business",
-    "summary": "Provides eligible micro-enterprises access to institutional credit through lending institutions.",
-    "why_you_qualify": [],
-    "eligibility": [
-      "Micro-enterprises seeking credit for eligible income-generating activities, subject to lender assessment."
-    ],
-    "benefits": "Collateral-free business loans through participating lending institutions, subject to current scheme limits.",
-    "deadline": null,
-    "documents_required": [
-      "Identity and address proof",
-      "Business details",
-      "Lender-specific loan documents"
-    ],
-    "official_url": "https://www.financialservices.gov.in/pradhan-mantri-mudra-yojana-pmmy",
-    "source_domain": "www.financialservices.gov.in",
-    "last_verified": "2026-11-30",
-    "match_score": 50
-  },
-  {
-    "id": "pradhan-mantri-ujjwala-yojana",
-    "name": "Pradhan Mantri Ujjwala Yojana",
-    "level": "Central",
-    "category": "Clean Cooking",
-    "summary": "Supports eligible adult women from poor households to obtain an LPG connection.",
-    "why_you_qualify": [],
-    "eligibility": [
-      "An adult woman from an eligible household with no existing LPG connection in the household."
-    ],
-    "benefits": "Financial assistance for an eligible LPG connection under current scheme rules.",
-    "deadline": null,
-    "documents_required": [
-      "Aadhaar",
-      "Ration card or accepted household document",
-      "Bank account details"
-    ],
-    "official_url": "https://www.pmuy.gov.in/",
-    "source_domain": "www.pmuy.gov.in",
-    "last_verified": "2026-11-30",
-    "match_score": 50
-  },
-  {
-    "id": "post-matric-scholarship-for-obc-students",
-    "name": "Post Matric Scholarship for OBC Students",
-    "level": "Central",
-    "category": "Education",
-    "summary": "Provides financial assistance to eligible OBC students pursuing post-matric studies.",
-    "why_you_qualify": [],
-    "eligibility": [
-      "OBC students enrolled in eligible post-matric courses, subject to applicable income and state rules."
-    ],
-    "benefits": "Scholarship assistance for eligible students, with amounts and components determined by current guidelines.",
-    "deadline": null,
-    "documents_required": [
-      "OBC certificate",
-      "Income certificate",
-      "Previous examination marksheet",
-      "Bank account details"
-    ],
-    "official_url": "https://scholarships.gov.in/public/schemeGuidelines/POST_MATRIC_OBC_GUIDELINES.pdf",
-    "source_domain": "scholarships.gov.in",
-    "last_verified": "2026-11-30",
-    "match_score": 50
-  }
+    {
+        "id": "pradhan-mantri-kisan-samman-nidhi-pm-kisan",
+        "name": "Pradhan Mantri Kisan Samman Nidhi (PM-KISAN)",
+        "level": "Central",
+        "category": "Agriculture",
+        "summary": "Provides income support to eligible landholding farmer families.",
+        "why_you_qualify": [],
+        "eligibility": [
+            "Landholding farmer families, subject to the scheme's exclusion criteria."
+        ],
+        "benefits": "Financial support of Rs. 6,000 per year in three installments, subject to eligibility.",
+        "deadline": null,
+        "documents_required": [
+            "Aadhaar",
+            "Bank account details",
+            "Land ownership records"
+        ],
+        "official_url": "https://pmkisan.gov.in/",
+        "source_domain": "pmkisan.gov.in",
+        "last_verified": "2026-11-30",
+        "match_score": 50
+    },
+    {
+        "id": "ayushman-bharat-pradhan-mantri-jan-arogya-yojana-pm-jay",
+        "name": "Ayushman Bharat Pradhan Mantri Jan Arogya Yojana (PM-JAY)",
+        "level": "Central",
+        "category": "Health",
+        "summary": "Provides eligible families access to cashless hospital care at empanelled hospitals.",
+        "why_you_qualify": [],
+        "eligibility": [
+            "Households identified under applicable scheme criteria; confirm eligibility with the official portal."
+        ],
+        "benefits": "Cashless health cover for eligible hospital treatment, subject to scheme rules.",
+        "deadline": null,
+        "documents_required": [
+            "Beneficiary identification details",
+            "Aadhaar or other accepted identity document"
+        ],
+        "official_url": "https://pmjay.nha.gov.in/",
+        "source_domain": "pmjay.nha.gov.in",
+        "last_verified": "2026-11-30",
+        "match_score": 50
+    },
+    {
+        "id": "atal-pension-yojana",
+        "name": "Atal Pension Yojana",
+        "level": "Central",
+        "category": "Pension",
+        "summary": "Offers a guaranteed minimum monthly pension from age 60 to eligible subscribers.",
+        "why_you_qualify": [],
+        "eligibility": [
+            "Indian citizens aged 18 to 40 with an eligible savings bank or post office account, subject to current rules."
+        ],
+        "benefits": "A guaranteed minimum monthly pension based on the subscriber's contributions.",
+        "deadline": null,
+        "documents_required": [
+            "Aadhaar",
+            "Savings bank or post office account details",
+            "Nominee details"
+        ],
+        "official_url": "https://jansuraksha.gov.in/Files/APY/ENGLISH/APY.pdf",
+        "source_domain": "jansuraksha.gov.in",
+        "last_verified": "2026-11-30",
+        "match_score": 50
+    },
+    {
+        "id": "pradhan-mantri-mudra-yojana",
+        "name": "Pradhan Mantri MUDRA Yojana",
+        "level": "Central",
+        "category": "Business",
+        "summary": "Provides eligible micro-enterprises access to institutional credit through lending institutions.",
+        "why_you_qualify": [],
+        "eligibility": [
+            "Micro-enterprises seeking credit for eligible income-generating activities, subject to lender assessment."
+        ],
+        "benefits": "Collateral-free business loans through participating lending institutions, subject to current scheme limits.",
+        "deadline": null,
+        "documents_required": [
+            "Identity and address proof",
+            "Business details",
+            "Lender-specific loan documents"
+        ],
+        "official_url": "https://www.financialservices.gov.in/pradhan-mantri-mudra-yojana-pmmy",
+        "source_domain": "www.financialservices.gov.in",
+        "last_verified": "2026-11-30",
+        "match_score": 50
+    },
+    {
+        "id": "pradhan-mantri-ujjwala-yojana",
+        "name": "Pradhan Mantri Ujjwala Yojana",
+        "level": "Central",
+        "category": "Clean Cooking",
+        "summary": "Supports eligible adult women from poor households to obtain an LPG connection.",
+        "why_you_qualify": [],
+        "eligibility": [
+            "An adult woman from an eligible household with no existing LPG connection in the household."
+        ],
+        "benefits": "Financial assistance for an eligible LPG connection under current scheme rules.",
+        "deadline": null,
+        "documents_required": [
+            "Aadhaar",
+            "Ration card or accepted household document",
+            "Bank account details"
+        ],
+        "official_url": "https://www.pmuy.gov.in/",
+        "source_domain": "www.pmuy.gov.in",
+        "last_verified": "2026-11-30",
+        "match_score": 50
+    },
+    {
+        "id": "post-matric-scholarship-for-obc-students",
+        "name": "Post Matric Scholarship for OBC Students",
+        "level": "Central",
+        "category": "Education",
+        "summary": "Provides financial assistance to eligible OBC students pursuing post-matric studies.",
+        "why_you_qualify": [],
+        "eligibility": [
+            "OBC students enrolled in eligible post-matric courses, subject to applicable income and state rules."
+        ],
+        "benefits": "Scholarship assistance for eligible students, with amounts and components determined by current guidelines.",
+        "deadline": null,
+        "documents_required": [
+            "OBC certificate",
+            "Income certificate",
+            "Previous examination marksheet",
+            "Bank account details"
+        ],
+        "official_url": "https://scholarships.gov.in/public/schemeGuidelines/POST_MATRIC_OBC_GUIDELINES.pdf",
+        "source_domain": "scholarships.gov.in",
+        "last_verified": "2026-11-30",
+        "match_score": 50
+    },
+    {
+        "id": "national-scholarship-portal",
+        "name": "National Scholarship Portal (NSP)",
+        "level": "Central",
+        "category": "Education & Learning",
+        "summary": "A one-stop platform for students to apply for various central and state government scholarships.",
+        "why_you_qualify": [
+            "You are a student looking for financial assistance for your education."
+        ],
+        "eligibility": [
+            "Must be a student",
+            "Must meet specific income and category criteria"
+        ],
+        "benefits": "Varies by scheme, includes tuition fee waivers and maintenance allowances",
+        "deadline": null,
+        "documents_required": [
+            "Aadhaar Card",
+            "Bank Passbook",
+            "Income Certificate",
+            "Previous Marksheet"
+        ],
+        "official_url": "https://scholarships.gov.in",
+        "source_domain": "scholarships.gov.in",
+        "last_verified": "2026-11-30",
+        "match_score": 50
+    },
+    {
+        "id": "post-matric-scholarship-obc",
+        "name": "Post Matric Scholarship for OBC Students",
+        "level": "Central",
+        "category": "Education & Learning",
+        "summary": "Financial assistance to OBC students studying at the post-matriculation stage.",
+        "why_you_qualify": [
+            "You are an OBC student pursuing higher education."
+        ],
+        "eligibility": [
+            "Belong to OBC category",
+            "Family income below limit",
+            "Enrolled in post-matric course"
+        ],
+        "benefits": "100% tuition fee reimbursement and monthly maintenance allowance",
+        "deadline": null,
+        "documents_required": [
+            "Caste Certificate",
+            "Income Certificate",
+            "Fee Receipt",
+            "Bank Details"
+        ],
+        "official_url": "https://scholarships.gov.in",
+        "source_domain": "scholarships.gov.in",
+        "last_verified": "2026-11-30",
+        "match_score": 50
+    }
 ]
