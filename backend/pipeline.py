@@ -6,7 +6,7 @@ import unicodedata
 from datetime import date
 from hashlib import sha256
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import urlparse
 
 from llm import extract_schemes
 from scraper import scrape_many
@@ -81,7 +81,8 @@ def _page_url_for_scheme(scheme: dict, pages: list[dict], index: int) -> str:
 
 def _source_domain(official_url: str) -> str:
     try:
-        return urlsplit(official_url).hostname or ""
+        hostname = urlparse(official_url).hostname
+        return hostname.lower() if hostname else ""
     except ValueError:
         return ""
 
@@ -140,6 +141,11 @@ def _normalize_scheme(scheme: dict, pages: list[dict], index: int) -> dict | Non
     if not scheme_id:
         return None
 
+    if "google.com" in (official_url or "").lower():
+        official_url = ""
+    if "google.com" in (_source_domain(official_url) or "").lower():
+        official_url = ""
+
     return {
         "id": scheme_id,
         "name": name,
@@ -167,31 +173,82 @@ def _load_fallback_schemes() -> list[dict]:
         raise ValueError("Fallback schemes file must contain a list of schemes")
 
     today = date.today().isoformat()
-    return [
-        {**scheme, "last_verified": today, "match_score": 50}
-        for scheme in schemes
-    ]
+    fallback_schemes = []
+    for scheme in schemes:
+        official_url = scheme.get("official_url")
+        if not isinstance(official_url, str):
+            official_url = ""
+        fallback_schemes.append({
+            **scheme,
+            "official_url": official_url,
+            "source_domain": _source_domain(official_url),
+            "last_verified": today,
+            "match_score": 50,
+        })
+    return fallback_schemes
+
+
+def _url_key(official_url: str) -> str:
+    return official_url.strip().rstrip("/").casefold()
 
 
 def _deduplicate_schemes(schemes: list[dict]) -> list[dict]:
     schemes.sort(key=lambda scheme: scheme["match_score"], reverse=True)
     unique_schemes = []
     seen_urls = set()
-    seen_names = set()
     for scheme in schemes:
         if scheme["match_score"] < 30:
             continue
 
-        official_url = scheme["official_url"].rstrip("/").casefold()
-        name = scheme["name"].casefold()
-        if (official_url and official_url in seen_urls) or name in seen_names:
+        official_url = _url_key(scheme["official_url"])
+        if official_url and official_url in seen_urls:
             continue
 
         if official_url:
             seen_urls.add(official_url)
-        seen_names.add(name)
         unique_schemes.append(scheme)
     return unique_schemes
+
+
+def _supplement_with_fallback(
+    schemes: list[dict], profile: dict
+) -> tuple[list[dict], bool]:
+    if len(schemes) >= 3:
+        return schemes, False
+
+    fallback_schemes = _load_fallback_schemes()
+    profile_category = profile.get("category", "")
+    if isinstance(profile_category, str):
+        matching = [
+            scheme
+            for scheme in fallback_schemes
+            if isinstance(scheme.get("category"), str)
+            and scheme["category"].casefold() == profile_category.strip().casefold()
+        ]
+    else:
+        matching = []
+    ordered_fallbacks = matching
+    if not schemes:
+        return _deduplicate_schemes(ordered_fallbacks), bool(ordered_fallbacks)
+
+    seen_urls = {
+        _url_key(scheme["official_url"])
+        for scheme in schemes
+        if scheme["official_url"]
+    }
+    used_fallback = False
+    for fallback_scheme in ordered_fallbacks:
+        if len(schemes) >= 3:
+            break
+        url_key = _url_key(fallback_scheme["official_url"])
+        if url_key and url_key in seen_urls:
+            continue
+        schemes.append(fallback_scheme)
+        if url_key:
+            seen_urls.add(url_key)
+        used_fallback = True
+
+    return _deduplicate_schemes(schemes), used_fallback
 
 
 async def run_search(profile: dict) -> list[dict]:
@@ -216,8 +273,8 @@ async def run_search(profile: dict) -> list[dict]:
     except Exception:
         schemes = []
 
-    if not schemes:
-        schemes = _load_fallback_schemes()
+    schemes, used_fallback = _supplement_with_fallback(schemes, profile)
 
-    _search_cache[key] = (time.monotonic(), copy.deepcopy(schemes))
+    if not used_fallback:
+        _search_cache[key] = (time.monotonic(), copy.deepcopy(schemes))
     return copy.deepcopy(schemes)

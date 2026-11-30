@@ -116,12 +116,7 @@ async def _scrape_result(
                         parsed_url.hostname or ""
                     ).casefold()
                     text = await scrape_page(client, real_url)
-                    if len(text) < 200 and is_myscheme:
-                        retry_text = await scrape_page(
-                            client, real_url, stealth_mode=True
-                        )
-                        if len(retry_text) >= 200:
-                            text = retry_text
+                    
                     if len(text) < 200:
                         text = snippet
                         snippet_only = True
@@ -141,25 +136,45 @@ async def scrape_many(results: list[dict]) -> list[dict[str, str | None]]:
     if not results:
         return []
 
-    semaphore = asyncio.Semaphore(2)
-    async with httpx.AsyncClient(timeout=90, follow_redirects=True) as client:
+    semaphore = asyncio.Semaphore(3)
+
+    async def _safe(client, result):
+        try:
+            out = await asyncio.wait_for(
+                _scrape_result(client, semaphore, result),
+                timeout=40,
+            )
+            if out is not None:
+                host = out.get("domain") or ""
+                print(f"scraped {host!r} len={len(out['text'])}", flush=True)
+            return out
+        except asyncio.TimeoutError:
+            snippet = (result.get("snippet") or "").strip()
+            print(
+                f"TIMEOUT {str(result.get('displayed_link'))[:40]!r} "
+                f"-> snippet len={len(snippet)}",
+                flush=True,
+            )
+            return {
+                "title": result.get("title", ""),
+                "url": result.get("link", ""),
+                "domain": "",
+                "text": snippet,
+                "_snippet_only": True,
+            }
+
+    async with httpx.AsyncClient(timeout=60, follow_redirects=True) as client:
         scraped_results = await asyncio.gather(
             *(
-                _scrape_result(client, semaphore, result)
-                for result in results[:8]
+                _safe(client, result)
+                for result in results[:5]
                 if isinstance(result, Mapping)
-            )
+            ),
+            return_exceptions=True,
         )
 
-    pages = [result for result in scraped_results if result is not None]
-    pages.sort(
-        key=lambda page: (
-            page["_snippet_only"],
-            -len(page["text"]),
-        )
-    )
-    for page in pages:
-        del page["_snippet_only"]
+    pages = [r for r in scraped_results if isinstance(r, dict) and r.get("text")]
+    pages.sort(key=lambda page: (page.get("_snippet_only", True), -len(page["text"])))
     return pages
 
 
