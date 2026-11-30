@@ -1,4 +1,5 @@
 import asyncio
+import math
 import os
 import re
 from collections.abc import Mapping
@@ -98,14 +99,16 @@ def filter_official(results: list[dict]) -> list[dict]:
         seen_links.add(link)
         if title.casefold().endswith(".pdf"):
             title = snippet[:80]
-        official_results.append(
-            {
-                "title": title,
-                "snippet": snippet,
-                "displayed_link": displayed_link,
-                "link": link,
-            }
-        )
+        official_result: dict[str, object] = {
+            "title": title,
+            "snippet": snippet,
+            "displayed_link": displayed_link,
+            "link": link,
+        }
+        for field in ("google_goto_link", "retry_after_seconds"):
+            if field in result:
+                official_result[field] = result[field]
+        official_results.append(official_result)
 
     return official_results
 
@@ -202,33 +205,51 @@ async def search_google(query: str) -> list[dict]:
     return organic_results
 
 
-async def get_real_url(result: Mapping[str, object]) -> str:
+async def get_real_url(result: Mapping[str, object]) -> str | None:
     link = result.get("link")
     if not isinstance(link, str):
-        raise ValueError("Result must contain a string link")
+        return None
     if not link.startswith("https://www.google.com/url"):
         return link
+
+    goto_link = result.get("google_goto_link")
+    if not isinstance(goto_link, str) or not goto_link:
+        return None
 
     retry_after = result.get("retry_after_seconds", 2)
     if (
         isinstance(retry_after, bool)
         or not isinstance(retry_after, (int, float))
+        or not math.isfinite(retry_after)
         or retry_after < 0
     ):
-        raise ValueError("retry_after_seconds must be a non-negative number")
+        return None
 
-    goto_link = result.get("google_goto_link", link)
-    if not isinstance(goto_link, str):
-        raise ValueError("google_goto_link must be a string")
-
-    await asyncio.sleep(retry_after)
     try:
-        async with httpx.AsyncClient(timeout=60, follow_redirects=True) as client:
+        await asyncio.sleep(min(retry_after, 20))
+        async with httpx.AsyncClient(timeout=60, follow_redirects=False) as client:
             response = await client.get(goto_link)
-    except httpx.HTTPError:
-        raise RuntimeError("Could not resolve Google result URL") from None
+        if response.is_redirect:
+            return response.headers.get("location")
+        if response.is_error:
+            return None
 
-    return str(response.url)
+        response_text = response.text.strip()
+        if response_text.startswith("http"):
+            return response_text
+
+        try:
+            data = response.json()
+        except ValueError:
+            return None
+        if isinstance(data, dict):
+            real_url = data.get("real_url", data.get("url"))
+            if isinstance(real_url, str) and real_url.startswith("http"):
+                return real_url
+    except Exception:
+        return None
+
+    return None
 
 
 if __name__ == "__main__":
