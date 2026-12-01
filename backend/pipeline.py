@@ -272,6 +272,8 @@ async def run_search(profile: dict) -> list[dict]:
                 normalized_schemes.append(normalized)
         schemes = _deduplicate_schemes(normalized_schemes)
     except Exception:
+        import traceback
+        traceback.print_exc()
         schemes = []
 
     schemes, used_fallback = _supplement_with_fallback(schemes, profile)
